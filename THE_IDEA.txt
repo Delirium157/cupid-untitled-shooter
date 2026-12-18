@@ -1,0 +1,16 @@
+I'm thinking i wanna make a game where the player is manning a turret on a
+spaceship/space station and has to keep surveying the gun's range for aliens
+and meteors or whatever and deal with them before they hit the structure.
+
+The station/ship will have a 'shield' bar that acts as its health and if
+the player isnt alert enough and lets enough enemies hit them, it's game
+over
+
+Some example scenarios:
+1. Player is looking to the far left of the gun's range, and notices the
+shield take damage on a HUD, they have to pan around to look for the alien
+ship to shoot down
+(i guess if it's a meteor it destroys itself and there's nothing we can do)
+
+2. Player notices an approaching enemy ship and shoots it down before it can
+fire
