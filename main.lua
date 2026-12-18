@@ -1,10 +1,10 @@
-local cupid = require("cupid")
+require("common")
 require("scripts.background")
 require("scripts.drawfunctions")
+require("scripts.enemies")
 
 -- images
 local bg
-local images = {}
 local crosshairEnabledImage, crosshairDisabledImage
 
 --objects
@@ -13,6 +13,7 @@ local cursor
 function love.load()
   love.graphics.setDefaultFilter("nearest", "nearest")
   loadDrawItems()
+  loadEnemies()
 
   bg = getBackgroundStars()
   crosshairEnabledImage = love.image.newImageData("sprites/crosshair_shoot.png")
@@ -30,6 +31,7 @@ function love.update(dt)
 
   canShoot = true
   panBackground(bg, dt)
+  updateEnemies(dt)
 
   if not canShoot then love.mouse.setCursor(crosshairDisabled) else love.mouse.setCursor(crosshairEnabled) end
 end
@@ -40,7 +42,8 @@ function love.draw()
   love.graphics.setBlendMode("alpha", "premultiplied")
   love.graphics.setColor(1, 1, 1, 1) -- prevent canvas tinting
   love.graphics.draw(bg, canvas_pos[1], canvas_pos[2])
-  drawRangeGrid()
 
+  drawEnemies()
   drawGuns()
+  drawRangeGrid()
 end

@@ -1,14 +1,12 @@
 -- i want to keep some miscellaneous draw functions here
--- trying to reduce number of function calls (getWidth, etc) in loops
 require("common")
-
-local images = {}
 
 -- guns
 local turretGunY, rightTurretGunX, turretGunWidth
 
 function loadDrawItems()
   images.turretGun = love.graphics.newImage("sprites/turret_gun.png")
+  images.alienship1 = love.graphics.newImage("sprites/alienship1.png")
 
   turretGunWidth = images.turretGun:getWidth()
   turretGunY = (300 - images.turretGun:getHeight()/2)

@@ -6,10 +6,6 @@ local minStars = 200
 local maxStars = 220
 local stars = {} -- a list of coordinates of stars
 
--- background panning
-local panSpeed = 300
-local isPanning = false -- play a whirring sound if true
-
 local function generateStars()
   local numStars = love.math.random(minStars, maxStars)
   for i = 1, numStars do
@@ -37,26 +33,42 @@ end
 
 -- im hardcoding values: fix later maybe
 function panBackground(bg, dt)
+  panDirection['x'] = 0
+  panDirection['y'] = 0
   isPanning = false
 
   local mouseX = love.mouse.getX()
   local mouseY = love.mouse.getY()
 
   if mouseX < leftPanThreshold then
+    canShoot = false
     canvas_pos[1] = math.min(canvas_pos[1] + panSpeed * dt, 0) -- move background image to the right
-    isPanning = true
+    if canvas_pos[1] ~= 0 then
+      isPanning = true
+      panDirection['x'] = 1
+    end
   elseif mouseX > rightPanThreshold then
+    canShoot = false
     canvas_pos[1] = math.max(canvas_pos[1] - panSpeed * dt, -1600) -- move background image to the left
-    isPanning = true
+    if canvas_pos[1] ~= -1600 then
+      isPanning = true
+      panDirection['x'] = -1
+    end
   end
 
   if mouseY < upwardPanThreshold then
+    canShoot = false
     canvas_pos[2] = math.min(canvas_pos[2] + panSpeed * dt, 0) -- move bg image downwards
-    isPanning = true
+    if canvas_pos[2] ~= 0 then
+      isPanning = true
+      panDirection['y'] = 1
+    end
   elseif mouseY > downwardPanThreshold then
-    canvas_pos[2] = math.max(canvas_pos[2] - panSpeed * dt, -600)
-    isPanning = true
+    canShoot = false
+    canvas_pos[2] = math.max(canvas_pos[2] - panSpeed * dt, -600) -- move bg upwards
+    if canvas_pos[2] ~= -600 then
+      isPanning = true
+      panDirection['y'] = -1
+    end
   end
-
-  if isPanning then canShoot = false end
 end
