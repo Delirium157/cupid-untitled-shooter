@@ -1,8 +1,13 @@
 cupid = require("cupid")
 
+-- a point at the origin that has to move around so enemies dont spawn out of bounds
+MOVING_ORIGIN = {x = 0, y = 0}
+
 images = {} -- store images
 
 CANVAS_WIDTH, CANVAS_HEIGHT = 2400, 1200 -- NOT screen width and height
+CANVAS_LEFT_LIMIT, CANVAS_RIGHT_LIMIT = -1600, 0
+CANVAS_UP_LIMIT, CANVAS_DOWN_LIMIT = -600, 0
 
 canvas_pos = {-800, -300} -- initial position of canvas origin
 
@@ -23,9 +28,8 @@ panDirection = { -- helps pan enemies and such around
 canShoot = false -- set it to true at the beginning of love.update() and toggle off in other operations
 
 -- enemy spawning
--- FIXME - they spawn out of bounds
 spawnRange = { }
-spawnRange.startX = -1600 + leftPanThreshold
-spawnRange.endX = CANVAS_WIDTH - rightPanThreshold
-spawnRange.startY = -600 + upwardPanThreshold
-spawnRange.endY = CANVAS_HEIGHT - downwardPanThreshold
+spawnRange.startX = MOVING_ORIGIN.x + (-800 + leftPanThreshold)
+spawnRange.endX = MOVING_ORIGIN.x + (-CANVAS_LEFT_LIMIT - 150)
+spawnRange.startY = MOVING_ORIGIN.y + (-300 + upwardPanThreshold)
+spawnRange.endY = MOVING_ORIGIN.y + (-CANVAS_UP_LIMIT + 150)

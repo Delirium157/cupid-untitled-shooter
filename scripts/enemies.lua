@@ -4,12 +4,12 @@ local alienships = {} -- list of alienship boxes
 local alienship1Width, alienship1Height
 
 -- spawning enemies
-local spawnTimerMax = 10
-local spawnTimerMin = 5
--- spawn enemy when this hits zero
+local spawnTimerMax = 12 -- in seconds
+local spawnTimerMin = 7
 local spawnTimer = 5
+-- spawn enemy when this hits zero
 local alienship1InitialWidth, alienship1InitialHeight -- size of sprite when ship is spawned (smaller cause farther)
-local numAlienship1Min = 1 -- number of alienship1s to spawn this time
+local numAlienship1Min = 2 -- number of alienship1s to spawn this time
 local numAlienship1Max = 3
 
 function loadEnemies()
@@ -21,31 +21,39 @@ function loadEnemies()
   alienship1InitialHeight = alienship1Height/8
 end
 
+local function updateSpawnRange()
+  spawnRange.startX = MOVING_ORIGIN.x + (-800 + leftPanThreshold)
+  spawnRange.endX = MOVING_ORIGIN.x + (-CANVAS_LEFT_LIMIT - 150)
+  spawnRange.startY = MOVING_ORIGIN.y + (-300 + upwardPanThreshold)
+  spawnRange.endY = MOVING_ORIGIN.y + (-CANVAS_UP_LIMIT + 150)
+end
+
 local function spawnEnemies(dt)
   if spawnTimer <= 0 then
-    local spawnX = love.math.random(spawnRange.startX, spawnRange.endX - alienship1Width)
-    local spawnY = love.math.random(spawnRange.startY, spawnRange.endY - alienship1Height)
     local numToSpawn = love.math.random(numAlienship1Min, numAlienship1Max)
-
-    -- print(numToSpawn) -- checking how many spawn
-
+    -- print(numToSpawn)
     for i = 1, numToSpawn do
-      alienship = {}
+      local spawnX = love.math.random(spawnRange.startX, spawnRange.endX - alienship1Width)
+      local spawnY = love.math.random(spawnRange.startY, spawnRange.endY - alienship1Height)
+      local alienship = {}
       alienship.x = spawnX
       alienship.y = spawnY
       alienship.w = alienship1InitialWidth
       alienship.h = alienship1InitialHeight
       table.insert(alienships, alienship)
+      -- print(spawnX, spawnY)
     end
-
     spawnTimer = love.math.random(spawnTimerMin, spawnTimerMax)
   end
 
-  spawnTimer = spawnTimer - dt
 end
 
 function updateEnemies(dt)
-  spawnEnemies(dt)
+  updateSpawnRange()
+  spawnTimer = spawnTimer - dt
+
+  spawnEnemies()
+
   for _, ship in ipairs(alienships) do -- move ships when camera moves
     ship.x = ship.x + (panDirection['x'] * panSpeed) * dt
     ship.y = ship.y + (panDirection['y'] * panSpeed) * dt
@@ -65,6 +73,8 @@ end
 function drawEnemies()
   for _, ship in ipairs(alienships) do
     local scale = getScaled(images.alienship1, ship.w)
-    love.graphics.draw(images.alienship1, ship.x, ship.y, 0, scale, scale)
+    -- origin offset so the zoom-in is centered and doesn't look like diagonally stretching an image
+    -- keep in mind for when handling collision
+    love.graphics.draw(images.alienship1, ship.x, ship.y, 0, scale, scale, alienship1Width/2, alienship1Height/2)
   end
 end

@@ -42,14 +42,14 @@ function panBackground(bg, dt)
 
   if mouseX < leftPanThreshold then
     canShoot = false
-    canvas_pos[1] = math.min(canvas_pos[1] + panSpeed * dt, 0) -- move background image to the right
+    canvas_pos[1] = math.min(canvas_pos[1] + panSpeed * dt, CANVAS_RIGHT_LIMIT) -- move background image to the right
     if canvas_pos[1] ~= 0 then
       isPanning = true
       panDirection['x'] = 1
     end
   elseif mouseX > rightPanThreshold then
     canShoot = false
-    canvas_pos[1] = math.max(canvas_pos[1] - panSpeed * dt, -1600) -- move background image to the left
+    canvas_pos[1] = math.max(canvas_pos[1] - panSpeed * dt, CANVAS_LEFT_LIMIT) -- move background image to the left
     if canvas_pos[1] ~= -1600 then
       isPanning = true
       panDirection['x'] = -1
@@ -58,14 +58,14 @@ function panBackground(bg, dt)
 
   if mouseY < upwardPanThreshold then
     canShoot = false
-    canvas_pos[2] = math.min(canvas_pos[2] + panSpeed * dt, 0) -- move bg image downwards
+    canvas_pos[2] = math.min(canvas_pos[2] + panSpeed * dt, CANVAS_DOWN_LIMIT) -- move bg image downwards
     if canvas_pos[2] ~= 0 then
       isPanning = true
       panDirection['y'] = 1
     end
   elseif mouseY > downwardPanThreshold then
     canShoot = false
-    canvas_pos[2] = math.max(canvas_pos[2] - panSpeed * dt, -600) -- move bg upwards
+    canvas_pos[2] = math.max(canvas_pos[2] - panSpeed * dt, CANVAS_UP_LIMIT) -- move bg upwards
     if canvas_pos[2] ~= -600 then
       isPanning = true
       panDirection['y'] = -1

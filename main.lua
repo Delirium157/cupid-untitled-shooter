@@ -26,8 +26,14 @@ function love.load()
   love.mouse.setPosition(400, 300)
 end
 
+local function updateMovingOrigin(dt)
+  MOVING_ORIGIN.x = MOVING_ORIGIN.x + (panDirection['x'] * panSpeed) * dt
+  MOVING_ORIGIN.y = MOVING_ORIGIN.y + (panDirection['y'] * panSpeed) * dt
+end
+
 function love.update(dt)
   cupid.update(dt)
+  updateMovingOrigin(dt)
 
   canShoot = true
   panBackground(bg, dt)
