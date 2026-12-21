@@ -2,7 +2,7 @@
 require("common")
 
 -- for animation
-local time = 0
+local animationTime = 0
 
 -- guns
 local turretGun
@@ -34,7 +34,14 @@ function loadDrawItems()
 end
 
 local function animateWhenTurretFired(dt)
-  currentFrame = math.floor(time * turretGun.fps) % turretGun.frames + 1
+  if shooting and currentFrame ~= 5 then
+    animationTime = animationTime + dt
+    currentFrame = math.floor(animationTime * turretGun.fps) % turretGun.frames + 1
+  else
+    currentFrame = 1
+    shooting = false
+    animationTime = 0
+  end
 end
 
 local function drawGuns()
@@ -45,11 +52,11 @@ local function drawGuns()
 end
 
 function drawUpdate(dt)
-  time = time + dt
   animateWhenTurretFired(dt)
 end
 
 function drawMisc()
+  drawGuns()
   love.graphics.setBlendMode("alpha", "premultiplied")
   love.graphics.setColor(1, 1, 1, 1)
   love.graphics.draw(rangeGrid, 0, 0)

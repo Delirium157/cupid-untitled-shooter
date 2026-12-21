@@ -26,6 +26,11 @@ panDirection = { -- helps pan enemies and such around
 
 -- decide if mouse can shoot or not
 canShoot = false -- set it to true at the beginning of love.update() and toggle off in other operations
+shooting = false
+
+-- gonna need mouse position in different files
+mouseX = 0
+mouseY = 0
 
 -- enemy spawning
 spawnRange = { }

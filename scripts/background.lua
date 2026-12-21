@@ -37,9 +37,6 @@ function panBackground(bg, dt)
   panDirection['y'] = 0
   isPanning = false
 
-  local mouseX = love.mouse.getX()
-  local mouseY = love.mouse.getY()
-
   if mouseX < leftPanThreshold then
     canShoot = false
     canvas_pos[1] = math.min(canvas_pos[1] + panSpeed * dt, CANVAS_RIGHT_LIMIT) -- move background image to the right

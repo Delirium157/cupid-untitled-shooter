@@ -2,6 +2,7 @@ require("common")
 require("scripts.background")
 require("scripts.drawfunctions")
 require("scripts.enemies")
+require("scripts.input")
 
 -- images
 local bg
@@ -14,6 +15,7 @@ function love.load()
   love.graphics.setDefaultFilter("nearest", "nearest")
   loadDrawItems()
   loadEnemies()
+  loadInput()
 
   bg = getBackgroundStars()
   crosshairEnabledImage = love.image.newImageData("sprites/crosshair_shoot.png")
@@ -33,6 +35,7 @@ end
 
 function love.update(dt)
   cupid.update(dt)
+  getInput(dt)
   updateMovingOrigin(dt)
 
   canShoot = true
@@ -45,6 +48,7 @@ function love.update(dt)
 end
 
 function love.draw()
+  love.graphics.print("Current FPS: "..tostring(love.timer.getFPS()), 10, 10)
   love.graphics.clear(9/255, 6/255, 25/255)
 
   love.graphics.setBlendMode("alpha", "premultiplied")
