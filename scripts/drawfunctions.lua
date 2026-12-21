@@ -1,19 +1,18 @@
 -- i want to keep some miscellaneous draw functions here
 require("common")
 
+-- for animation
+local time = 0
+
 -- guns
+local turretGun
+local currentFrame = 1
 local turretGunY, rightTurretGunX, turretGunWidth
 
-function loadDrawItems()
-  images.turretGun = love.graphics.newImage("sprites/turret_gun.png")
-  images.alienship1 = love.graphics.newImage("sprites/alienship1.png")
+--???
+local rangeGrid
 
-  turretGunWidth = images.turretGun:getWidth()
-  turretGunY = (300 - images.turretGun:getHeight()/2)
-  rightTurretGunX = (800 - turretGunWidth)
-end
-
-function drawRangeGrid() -- the turret can only shoot when cursor is in this range
+local function drawRangeGrid() -- the turret can only shoot when cursor is in this range
   love.graphics.setColor(26/255, 38/255, 79/255)
   love.graphics.line(leftPanThreshold, 0, leftPanThreshold, 600)
   love.graphics.line(rightPanThreshold, 0, rightPanThreshold, 600)
@@ -22,7 +21,36 @@ function drawRangeGrid() -- the turret can only shoot when cursor is in this ran
   love.graphics.setColor(1, 1, 1)
 end
 
-function drawGuns()
-  love.graphics.draw(images.turretGun, 0, turretGunY) -- left gun
-  love.graphics.draw(images.turretGun, rightTurretGunX, turretGunY, 0, -1, 1, turretGunWidth) -- right gun
+function loadDrawItems()
+  turretGun = cupid.sprite("sprites/turret_gun-sheet.png")
+  images.turretGun = love.graphics.newImage("sprites/turret_gun.png") -- cant figure out how to use one frame of the sprite for idle
+
+  rangeGrid = love.graphics.newCanvas(800, 600)
+  rangeGrid:renderTo(drawRangeGrid)
+
+  turretGunWidth = images.turretGun:getWidth()
+  turretGunY = (300 - images.turretGun:getHeight()/2)
+  rightTurretGunX = (800 - turretGunWidth)
+end
+
+local function animateWhenTurretFired(dt)
+  currentFrame = math.floor(time * turretGun.fps) % turretGun.frames + 1
+end
+
+local function drawGuns()
+  love.graphics.draw(turretGun.image, turretGun.quads[currentFrame], 0, turretGunY)
+  love.graphics.draw(turretGun.image, turretGun.quads[currentFrame], rightTurretGunX, turretGunY, 0, -1, 1, turretGunWidth)
+  -- love.graphics.draw(images.turretGun, 0, turretGunY) -- left gun
+  -- love.graphics.draw(images.turretGun, rightTurretGunX, turretGunY, 0, -1, 1, turretGunWidth) -- right gun
+end
+
+function drawUpdate(dt)
+  time = time + dt
+  animateWhenTurretFired(dt)
+end
+
+function drawMisc()
+  love.graphics.setBlendMode("alpha", "premultiplied")
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(rangeGrid, 0, 0)
 end

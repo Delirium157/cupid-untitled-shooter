@@ -39,6 +39,8 @@ function love.update(dt)
   panBackground(bg, dt)
   updateEnemies(dt)
 
+  drawUpdate(dt)
+
   if not canShoot then love.mouse.setCursor(crosshairDisabled) else love.mouse.setCursor(crosshairEnabled) end
 end
 
@@ -50,6 +52,5 @@ function love.draw()
   love.graphics.draw(bg, canvas_pos[1], canvas_pos[2])
 
   drawEnemies()
-  drawGuns()
-  drawRangeGrid()
+  drawMisc()
 end
