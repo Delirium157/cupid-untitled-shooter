@@ -20,13 +20,14 @@ downwardPanThreshold = 600 - 150
 panSpeed = 300
 isPanning = false -- play a whirring sound if true
 panDirection = { -- helps pan enemies and such around
-  ['x'] = 0, -- values can be -1, 0, or 1
-  ['y'] = 0
+  x = 0, -- values can be -1, 0, or 1
+  y = 0
 }
 
 -- decide if mouse can shoot or not
 canShoot = false -- set it to true at the beginning of love.update() and toggle off in other operations
 shooting = false
+playShootAnimation = false
 
 -- gonna need mouse position in different files
 mouseX = 0
@@ -38,3 +39,6 @@ spawnRange.startX = MOVING_ORIGIN.x + (-800 + leftPanThreshold)
 spawnRange.endX = MOVING_ORIGIN.x + (-CANVAS_LEFT_LIMIT - 150)
 spawnRange.startY = MOVING_ORIGIN.y + (-300 + upwardPanThreshold)
 spawnRange.endY = MOVING_ORIGIN.y + (-CANVAS_UP_LIMIT + 150)
+
+-- damage accumulated in one frame
+damageThisFrame = 0 -- reset to 0 at the beginning of each frame

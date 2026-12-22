@@ -9,6 +9,7 @@ function getInput(dt)
   mouseY = love.mouse.getY()
 
   if cupid.input.pressed("shoot") and canShoot then
+    playShootAnimation = true
     shooting = true
   end
 end

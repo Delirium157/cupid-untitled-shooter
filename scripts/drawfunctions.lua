@@ -34,12 +34,14 @@ function loadDrawItems()
 end
 
 local function animateWhenTurretFired(dt)
-  if shooting and currentFrame ~= 5 then
+  if playShootAnimation and currentFrame ~= 5 then
+    canShoot = false
+    if currentFrame ~= 2 then shooting = false end -- to prevent deleting enemies when sliding mouse over them
     animationTime = animationTime + dt
     currentFrame = math.floor(animationTime * turretGun.fps) % turretGun.frames + 1
   else
     currentFrame = 1
-    shooting = false
+    playShootAnimation = false
     animationTime = 0
   end
 end

@@ -1,7 +1,8 @@
 require("common")
 require("scripts.background")
 require("scripts.drawfunctions")
-require("scripts.enemies")
+-- require("scripts.enemies")
+require("scripts.enemy_new")
 require("scripts.input")
 
 -- images
@@ -14,7 +15,7 @@ local cursor
 function love.load()
   love.graphics.setDefaultFilter("nearest", "nearest")
   loadDrawItems()
-  loadEnemies()
+  loadEnemy()
   loadInput()
 
   bg = getBackgroundStars()
@@ -33,14 +34,23 @@ local function updateMovingOrigin(dt)
   MOVING_ORIGIN.y = MOVING_ORIGIN.y + (panDirection['y'] * panSpeed) * dt
 end
 
+local function moveSpawnRange() -- move the spawning region to be relative to MOVING_ORIGIN not the top-left of screen
+  spawnRange.startX = MOVING_ORIGIN.x + (-800 + leftPanThreshold)
+  spawnRange.endX = MOVING_ORIGIN.x + (-CANVAS_LEFT_LIMIT - 150)
+  spawnRange.startY = MOVING_ORIGIN.y + (-300 + upwardPanThreshold)
+  spawnRange.endY = MOVING_ORIGIN.y + (-CANVAS_UP_LIMIT + 150)
+end
+
 function love.update(dt)
   cupid.update(dt)
   getInput(dt)
   updateMovingOrigin(dt)
+  moveSpawnRange()
 
+  damageThisFrame = 0
   canShoot = true
   panBackground(bg, dt)
-  updateEnemies(dt)
+  updateEnemy(dt)
 
   drawUpdate(dt)
 
@@ -55,6 +65,6 @@ function love.draw()
   love.graphics.setColor(1, 1, 1, 1) -- prevent canvas tinting
   love.graphics.draw(bg, canvas_pos[1], canvas_pos[2])
 
-  drawEnemies()
+  drawEnemy()
   drawMisc()
 end
