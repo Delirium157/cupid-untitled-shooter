@@ -4,9 +4,9 @@ local alienshipSprite
 local alienshipWidth, alienshipHeight
 
 local spawnTimer, spawnTimerMin, spawnTimerMax = 5, 7, 12
-local numToSpawn, minToSpawn, maxToSpawn = 0, 1, 3
+local numToSpawn, minToSpawn, maxToSpawn = 0, 1, 4
 -- has 'x, y, w, h' and 'frame' (for its current animation frame) and 'offsetX, offsetY' (used for drawing)
-local alienships = {} 
+local alienships = {}
 
 local alienshipDamageMin, alienshipDamageMax = 4,6
 
@@ -84,9 +84,6 @@ local function drawShip(ship)
   local scaleY = ship.h/alienshipHeight
 
   love.graphics.draw(alienshipSprite.image, alienshipSprite.quads[ship.frame], ship.x, ship.y, 0, scaleX, scaleY, ship.offsetX, ship.offsetY)
-  -- love.graphics.setColor(1, 0, 0, 0.3)
-  -- love.graphics.rectangle("fill", ship.x, ship.y, ship.w, ship.h)
-  -- love.graphics.setColor(1, 1, 1, 1)
 end
 
 function drawEnemy()

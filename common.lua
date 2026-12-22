@@ -1,5 +1,8 @@
 cupid = require("cupid")
 
+font = nil
+gamestate = "main" -- "title", "main", "over"
+
 -- a point at the origin that has to move around so enemies dont spawn out of bounds
 MOVING_ORIGIN = {x = 0, y = 0}
 
@@ -42,3 +45,7 @@ spawnRange.endY = MOVING_ORIGIN.y + (-CANVAS_UP_LIMIT + 150)
 
 -- damage accumulated in one frame
 damageThisFrame = 0 -- reset to 0 at the beginning of each frame
+MAX_HEALTH = 2000
+health = MAX_HEALTH
+MAX_HEALTHBAR_WIDTH = 800
+healthBarWidth = MAX_HEALTHBAR_WIDTH

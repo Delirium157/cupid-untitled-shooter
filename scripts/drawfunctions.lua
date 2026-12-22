@@ -49,16 +49,28 @@ end
 local function drawGuns()
   love.graphics.draw(turretGun.image, turretGun.quads[currentFrame], 0, turretGunY)
   love.graphics.draw(turretGun.image, turretGun.quads[currentFrame], rightTurretGunX, turretGunY, 0, -1, 1, turretGunWidth)
-  -- love.graphics.draw(images.turretGun, 0, turretGunY) -- left gun
-  -- love.graphics.draw(images.turretGun, rightTurretGunX, turretGunY, 0, -1, 1, turretGunWidth) -- right gun
+end
+
+function drawTitleScreen()
+  love.graphics.setFont(font)
+  love.graphics.print("Station Defense", 0, 30)
 end
 
 function drawUpdate(dt)
   animateWhenTurretFired(dt)
 end
 
+local function drawHealth()
+  love.graphics.setColor(0.3, 0.3, 0.3, 0.5)
+  love.graphics.rectangle("fill", 0, 0, MAX_HEALTHBAR_WIDTH, 30)
+  love.graphics.setColor(0.9, 0.2, 0.1, 0.9)
+  love.graphics.rectangle("fill", 0, 0, healthBarWidth, 30)
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
 function drawMisc()
   drawGuns()
+  drawHealth()
   love.graphics.setBlendMode("alpha", "premultiplied")
   love.graphics.setColor(1, 1, 1, 1)
   love.graphics.draw(rangeGrid, 0, 0)

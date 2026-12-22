@@ -1,7 +1,6 @@
 require("common")
 require("scripts.background")
 require("scripts.drawfunctions")
--- require("scripts.enemies")
 require("scripts.enemy_new")
 require("scripts.input")
 
@@ -12,11 +11,15 @@ local crosshairEnabledImage, crosshairDisabledImage
 --objects
 local cursor
 
+-- health and damage
+local damageCooldown = 1
+
 function love.load()
   love.graphics.setDefaultFilter("nearest", "nearest")
   loadDrawItems()
   loadEnemy()
   loadInput()
+  font = love.graphics.newFont(100)
 
   bg = getBackgroundStars()
   crosshairEnabledImage = love.image.newImageData("sprites/crosshair_shoot.png")
@@ -41,30 +44,49 @@ local function moveSpawnRange() -- move the spawning region to be relative to MO
   spawnRange.endY = MOVING_ORIGIN.y + (-CANVAS_UP_LIMIT + 150)
 end
 
-function love.update(dt)
-  cupid.update(dt)
-  getInput(dt)
-  updateMovingOrigin(dt)
+local function mainloop(dt)
   moveSpawnRange()
+  updateEnemy(dt)
+
+  damageCooldown = damageCooldown - dt
+
+  if damageThisFrame ~= 0 and damageCooldown <= 0 then
+    health = health - damageThisFrame
+    healthBarWidth = health/MAX_HEALTH * MAX_HEALTHBAR_WIDTH
+    damageCooldown = 1
+  end
 
   damageThisFrame = 0
-  canShoot = true
-  panBackground(bg, dt)
-  updateEnemy(dt)
 
   drawUpdate(dt)
 
   if not canShoot then love.mouse.setCursor(crosshairDisabled) else love.mouse.setCursor(crosshairEnabled) end
 end
 
-function love.draw()
-  love.graphics.print("Current FPS: "..tostring(love.timer.getFPS()), 10, 10)
-  love.graphics.clear(9/255, 6/255, 25/255)
+function love.update(dt)
+  cupid.update(dt)
+  getInput(dt)
 
+  canShoot = true
+  panBackground(dt)
+  updateMovingOrigin(dt)
+
+  if gamestate == "main" then
+    mainloop(dt)
+  end
+end
+
+function love.draw()
+
+  love.graphics.clear(9/255, 6/255, 25/255)
   love.graphics.setBlendMode("alpha", "premultiplied")
   love.graphics.setColor(1, 1, 1, 1) -- prevent canvas tinting
   love.graphics.draw(bg, canvas_pos[1], canvas_pos[2])
 
-  drawEnemy()
-  drawMisc()
+  if gamestate == "main" then
+    drawEnemy()
+    drawMisc()
+  elseif gamestate == "title" then
+    drawTitleScreen()
+  end
 end
