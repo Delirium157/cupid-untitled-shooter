@@ -7,6 +7,7 @@ gamestate = "main" -- "title", "main", "over"
 MOVING_ORIGIN = {x = 0, y = 0}
 
 images = {} -- store images
+audio = {} -- store audio
 
 CANVAS_WIDTH, CANVAS_HEIGHT = 2400, 1200 -- NOT screen width and height
 CANVAS_LEFT_LIMIT, CANVAS_RIGHT_LIMIT = -1600, 0

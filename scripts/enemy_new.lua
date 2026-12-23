@@ -32,8 +32,8 @@ local function spawnEnemy(dt)
   if spawnTimer <= 0 then
     numToSpawn = love.math.random(minToSpawn, maxToSpawn)
     for i = 1, numToSpawn do
-      local spawnX = love.math.random(spawnRange.startX + alienshipWidth/2, spawnRange.endX - alienshipWidth/2)
-      local spawnY = love.math.random(spawnRange.startY + alienshipHeight/2, spawnRange.endY - alienshipHeight/2)
+      local spawnX = love.math.random(spawnRange.startX, spawnRange.endX - alienshipWidth)
+      local spawnY = love.math.random(spawnRange.startY, spawnRange.endY - alienshipHeight)
       ship = {
         x = spawnX, y = spawnY, w = alienshipWidth/8, h = alienshipHeight/8,
         frame = 1, offsetX = alienshipWidth/2, offsetY = alienshipHeight/2,
@@ -53,6 +53,13 @@ local function alignOrigin(ship)
   ship.offsetY = 0
 end
 
+local function moveSpawnRange() -- move the spawning region to be relative to MOVING_ORIGIN not the top-left of screen
+  spawnRange.startX = canvas_pos[1] + leftPanThreshold + alienshipWidth/2
+  spawnRange.endX = MOVING_ORIGIN.x + (-CANVAS_LEFT_LIMIT - 150)
+  spawnRange.startY = canvas_pos[2] + upwardPanThreshold + alienshipHeight/2
+  spawnRange.endY = MOVING_ORIGIN.y + (-CANVAS_UP_LIMIT + 150)
+end
+
 local function beginAttack(ship, dt)
   -- all the ships will still have the same frame at a given time, fix later
   ship.frame = math.floor(time * alienshipSprite.fps) % alienshipSprite.frames + 1
@@ -67,6 +74,7 @@ end
 
 function updateEnemy(dt)
   time = time + dt
+  moveSpawnRange()
   spawnEnemy(dt)
   for i, ship in ipairs(alienships) do
     updatePosition(ship, dt)
