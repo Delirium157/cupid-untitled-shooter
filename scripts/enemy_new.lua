@@ -1,20 +1,25 @@
 require("common")
+require("scripts.sound")
 
 local alienshipSprite
+local destroyedSprite
 local alienshipWidth, alienshipHeight
 
 local spawnTimer, spawnTimerMin, spawnTimerMax = 5, 7, 12
 local numToSpawn, minToSpawn, maxToSpawn = 0, 1, 4
 -- has 'x, y, w, h' and 'frame' (for its current animation frame) and 'offsetX, offsetY' (used for drawing)
+-- destroyed = false (change sprite when destroyed)
 local alienships = {}
 
 local alienshipDamageMin, alienshipDamageMax = 4,6
 
 --for animation
 local time = 0
+local destroyedAnimTimer = 0 -- separate timer for ship destruction rip
 
 function loadEnemy()
   alienshipSprite = cupid.sprite("sprites/spaceship1-sheet.png")
+  destroyedSprite = cupid.sprite("sprites/spaceship1-destroyed.png")
   alienshipWidth = alienshipSprite.image:getWidth()/alienshipSprite.frames
   alienshipHeight = alienshipSprite.image:getHeight()
 end
@@ -37,10 +42,12 @@ local function spawnEnemy(dt)
       ship = {
         x = spawnX, y = spawnY, w = alienshipWidth/8, h = alienshipHeight/8,
         frame = 1, offsetX = alienshipWidth/2, offsetY = alienshipHeight/2,
+        destroyed = false
       }
       table.insert(alienships, ship)
     end
     spawnTimer = love.math.random(spawnTimerMin, spawnTimerMax)
+    playSound(audio.shipSpawned)
   end
 end
 
@@ -66,9 +73,18 @@ local function beginAttack(ship, dt)
   damageThisFrame = damageThisFrame + love.math.random(alienshipDamageMin, alienshipDamageMax)
 end
 
-local function hurtIfShot(i, ship)
+local destroyedframe = 1
+local function hurtIfShot(i, ship, dt)
   if cupid.pointInside(ship, mouseX, mouseY) and shooting then
+    ship.destroyed = true
+  end
+  if ship.destroyed and destroyedframe < destroyedSprite.frames then
+    destroyedAnimTimer = destroyedAnimTimer + dt
+    destroyedframe = math.floor(destroyedAnimTimer * destroyedSprite.fps) % destroyedSprite.frames + 1
+  elseif ship.destroyed and destroyedframe == destroyedSprite.frames then
     table.remove(alienships, i)
+    destroyedAnimTimer = 0
+    destroyedframe = 1
   end
 end
 
@@ -82,7 +98,7 @@ function updateEnemy(dt)
       cupid.tween(ship, 0.7, {w = alienshipWidth, h = alienshipHeight}, "outSine", alignOrigin)
     elseif ship.w == alienshipWidth then -- the ship has fully zoomed in
       beginAttack(ship, dt)
-      hurtIfShot(i, ship)
+      hurtIfShot(i, ship, dt)
     end
   end
 end
@@ -94,8 +110,13 @@ local function drawShip(ship)
   love.graphics.draw(alienshipSprite.image, alienshipSprite.quads[ship.frame], ship.x, ship.y, 0, scaleX, scaleY, ship.offsetX, ship.offsetY)
 end
 
+
 function drawEnemy()
   for _, ship in ipairs(alienships) do
-    drawShip(ship)
+    if ship.destroyed then
+      love.graphics.draw(destroyedSprite.image, alienshipSprite.quads[destroyedframe], ship.x, ship.y, 0, 1, 1, ship.offsetX, ship.offsetY)
+    else
+      drawShip(ship)
+    end
   end
 end
