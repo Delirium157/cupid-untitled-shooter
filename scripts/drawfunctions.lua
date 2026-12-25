@@ -1,5 +1,6 @@
 -- i want to keep some miscellaneous draw functions here
 require("common")
+require("scripts.button")
 
 -- for animation
 local animationTime = 0
@@ -52,8 +53,12 @@ local function drawGuns()
 end
 
 function drawTitleScreen()
+  love.graphics.setBlendMode("alpha")
+  love.graphics.setColor(221/255, 190/255, 218/255)
   love.graphics.setFont(font)
-  love.graphics.print("Station Defense", 0, 30)
+  love.graphics.print("MAYDAY!", 250, 30)
+
+  drawButtons()
 end
 
 function drawUpdate(dt)

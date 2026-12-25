@@ -1,7 +1,7 @@
 cupid = require("cupid")
 
 font = nil
-gamestate = "main" -- "title", "main", "over"
+gamestate = "title" -- "title", "main", "over"
 
 -- a point at the origin that has to move around so enemies dont spawn out of bounds
 MOVING_ORIGIN = {x = 0, y = 0}

@@ -4,6 +4,7 @@ require("scripts.drawfunctions")
 require("scripts.enemy_new")
 require("scripts.input")
 require("scripts.sound")
+require("scripts.button")
 
 -- images
 local bg
@@ -21,7 +22,7 @@ function love.load()
   loadEnemy()
   loadSound()
   loadInput()
-  font = love.graphics.newFont(100)
+  font = love.graphics.newFont("font/game_over.ttf", 160)
 
   bg = getBackgroundStars()
   crosshairEnabledImage = love.image.newImageData("sprites/crosshair_shoot.png")
@@ -59,6 +60,10 @@ local function mainloop(dt)
   if not canShoot then love.mouse.setCursor(crosshairDisabled) else love.mouse.setCursor(crosshairEnabled) end
 end
 
+function updateTitleScreen(dt)
+  updateButtons(dt)
+end
+
 function love.update(dt)
   cupid.update(dt)
   getInput(dt)
@@ -69,11 +74,12 @@ function love.update(dt)
 
   if gamestate == "main" then
     mainloop(dt)
+  else
+    updateTitleScreen(dt)
   end
 end
 
 function love.draw()
-
   love.graphics.clear(9/255, 6/255, 25/255)
   love.graphics.setBlendMode("alpha", "premultiplied")
   love.graphics.setColor(1, 1, 1, 1) -- prevent canvas tinting
