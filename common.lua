@@ -32,6 +32,7 @@ panDirection = { -- helps pan enemies and such around
 canShoot = false -- set it to true at the beginning of love.update() and toggle off in other operations
 shooting = false
 playShootAnimation = false
+shipsDestroyed = 0
 
 -- gonna need mouse position in different files
 mouseX = 0

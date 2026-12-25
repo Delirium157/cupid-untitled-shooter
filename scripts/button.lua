@@ -23,7 +23,7 @@ local timeTillStart = 1 -- wait 1 second b4 starting
 
 function updateButtons(dt)
   if cupid.pointInside(visibleBox, mouseX, mouseY) then
-    buttonColor = {59/255, 150/255, 222/255}
+    buttonColor = {111/255, 204/255, 230/255}
     if not isMouseOnBox then
       audio.button_hover:play()
     end

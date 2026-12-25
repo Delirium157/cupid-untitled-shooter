@@ -10,6 +10,8 @@ function loadSound()
   audio.shipSpawned = love.audio.newSource("sfx/ship_spawned.wav", "static")
   audio.button_hover = love.audio.newSource("sfx/button_hover.wav", "static")
   audio.button_select = love.audio.newSource("sfx/button_select.wav", "static")
+  audio.game_over = love.audio.newSource("sfx/game_over.wav", "static")
+  audio.imminent_disaster = love.audio.newSource("sfx/imminent_disaster.wav", "static")
   audio.whirr:setLooping(true)
 
   table.insert(hurtSounds, audio.hurt1)

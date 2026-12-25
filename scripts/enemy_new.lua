@@ -77,6 +77,7 @@ local destroyedframe = 1
 local function hurtIfShot(i, ship, dt)
   if cupid.pointInside(ship, mouseX, mouseY) and shooting then
     ship.destroyed = true
+    shipsDestroyed = shipsDestroyed + 1
   end
   if ship.destroyed and destroyedframe < destroyedSprite.frames then
     destroyedAnimTimer = destroyedAnimTimer + dt
