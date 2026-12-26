@@ -4,15 +4,21 @@ require("scripts.sound")
 local alienshipSprite
 local destroyedSprite
 local alienshipWidth, alienshipHeight
+local newSpawned = false
 
+-- ship indicators
 indicatorSprite = nil
 indicatorSpriteWidth, indicatorSpriteHeight = 0, 0
+local boxTopLeft = {x = 0, y = 0, w = 150, h = 150}
+local boxTopRight = {x = rightPanThreshold, y = 0, w = 150, h = 150}
+local boxBottomLeft = {x = 0, y = downwardPanThreshold, w = 150, h = 150}
+local boxBottomRight = {x = rightPanThreshold, y = downwardPanThreshold, w = 150, h = 150}
 
-local spawnTimer, spawnTimerMin, spawnTimerMax = 5, 7, 12
+local spawnTimer, spawnTimerMin, spawnTimerMax = 5, 5, 7
 local numToSpawn, minToSpawn, maxToSpawn = 0, 1, 4
 -- has 'x, y, w, h' and 'frame' (for its current animation frame) and 'offsetX, offsetY' (used for drawing)
 -- destroyed = false (change sprite when destroyed)
--- indicator = {x, y, visible-boolean}
+-- indicator = {x, y, visible-boolean, rotation}
 alienships = {} -- not local, being used in drawfunctions.lua
 
 local alienshipDamageMin, alienshipDamageMax = 4,6
@@ -49,12 +55,18 @@ local function spawnEnemy(dt)
         x = spawnX, y = spawnY, w = alienshipWidth/8, h = alienshipHeight/8,
         frame = 1, offsetX = alienshipWidth/2, offsetY = alienshipHeight/2,
         destroyed = false,
-        indicator = {x = spawnX, y = spawnY, visible = false}
+        indicator = {
+          x = spawnX, y = spawnY,
+          visible = false, rotation = 0
+        }
       }
       table.insert(alienships, ship)
     end
     spawnTimer = love.math.random(spawnTimerMin, spawnTimerMax)
     playSound(audio.shipSpawned)
+    newSpawned = true
+  else
+    newSpawned = false
   end
 end
 
@@ -97,16 +109,48 @@ local function hurtIfShot(i, ship, dt)
 end
 
 local function updateIndicator(ship, dt)
-  if ship.indicator.x < ship.x then
-    ship.indicator.x = math.min(ship.indicator.x + panSpeed * dt, 800 - indicatorSpriteWidth)
-  elseif ship.indicator.x > ship.x then
-    ship.indicator.x = math.max(ship.indicator.x - panSpeed * dt, 0)
+  if newSpawned then
+    if ship.x > 800 then
+      ship.indicator.x = 800 - indicatorSpriteWidth/2
+    elseif ship.x < 0 then
+      ship.indicator.x = indicatorSpriteWidth/2
+    end
+  
+    if ship.y > 600  then
+      ship.indicator.y = 600 - indicatorSpriteHeight
+    elseif ship.y < 0 then
+      ship.indicator.y = 0
+    end
+  end
+  
+  if panDirection.x ~= 0 then
+    if ship.indicator.x < ship.x then
+      ship.indicator.x = math.min(ship.indicator.x + panSpeed * dt, 800 - indicatorSpriteWidth/2)
+    elseif ship.indicator.x > ship.x then
+      ship.indicator.x = math.max(ship.indicator.x - panSpeed * dt, indicatorSpriteWidth/2)
+    end
   end
 
-  if ship.indicator.y < ship.y then
-    ship.indicator.y = math.min(ship.indicator.y + panSpeed * dt, 600 - indicatorSpriteHeight)
-  elseif ship.indicator.y > ship.y then
-    ship.indicator.y = math.max(ship.indicator.y - panSpeed * dt, 0)
+  if panDirection.y ~= 0 then
+    if ship.indicator.y < ship.y  then
+      ship.indicator.y = math.min(ship.indicator.y + panSpeed * dt, 600 - indicatorSpriteHeight)
+    elseif ship.indicator.y > ship.y then
+      ship.indicator.y = math.max(ship.indicator.y - panSpeed * dt, 0)
+    end
+  end
+  
+  if cupid.pointInside(boxTopLeft, ship.indicator.x, ship.indicator.y) then
+    ship.indicator.rotation = -math.pi/4
+  elseif cupid.pointInside(boxTopRight, ship.indicator.x, ship.indicator.y) then
+    ship.indicator.rotation = math.pi/4
+  elseif cupid.pointInside(boxBottomLeft, ship.indicator.x, ship.indicator.y) then
+    ship.indicator.rotation = -(3*math.pi)/4
+  elseif cupid.pointInside(boxBottomRight, ship.indicator.x, ship.indicator.y) then
+    ship.indicator.rotation = (3*math.pi)/4
+  elseif ship.indicator.y < upwardPanThreshold then ship.indicator.rotation = 0
+  elseif ship.indicator.y > downwardPanThreshold then ship.indicator.rotation = math.pi
+  elseif ship.indicator.x < leftPanThreshold then ship.indicator.rotation = -math.pi/2
+  elseif ship.indicator.x > rightPanThreshold then ship.indicator.rotation = math.pi/2
   end
 end
 

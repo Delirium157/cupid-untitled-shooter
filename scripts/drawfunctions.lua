@@ -83,7 +83,11 @@ end
 local function drawIndicators()
   for _, ship in ipairs(alienships) do
     if ship.indicator.visible then
-      love.graphics.draw(indicatorSprite.image, indicatorSprite.quads[indicatorFrame], ship.indicator.x, ship.indicator.y)
+      love.graphics.draw(
+        indicatorSprite.image, indicatorSprite.quads[indicatorFrame],
+        ship.indicator.x, ship.indicator.y,
+        ship.indicator.rotation, 1, 1, indicatorSpriteWidth/2
+      )
     end
   end
 end

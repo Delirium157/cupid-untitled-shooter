@@ -45,8 +45,10 @@ function love.load()
 end
 
 local function updateMovingOrigin(dt)
-  MOVING_ORIGIN.x = MOVING_ORIGIN.x + (panDirection.x * panSpeed * dt)
-  MOVING_ORIGIN.y = MOVING_ORIGIN.y + (panDirection.y * panSpeed * dt)
+  if isPanning then
+    MOVING_ORIGIN.x = MOVING_ORIGIN.x + (panDirection.x * panSpeed * dt)
+    MOVING_ORIGIN.y = MOVING_ORIGIN.y + (panDirection.y * panSpeed * dt)
+  end
 end
 
 local function mainloop(dt)
