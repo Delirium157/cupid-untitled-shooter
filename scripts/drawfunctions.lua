@@ -1,9 +1,13 @@
 -- i want to keep some miscellaneous draw functions here
 require("common")
 require("scripts.button")
+require("scripts.enemy_new")
 
 -- for animation
 local animationTime = 0
+
+local time = 0
+local indicatorFrame = 1
 
 -- guns
 local turretGun
@@ -24,6 +28,7 @@ end
 
 function loadDrawItems()
   turretGun = cupid.sprite("sprites/turret_gun-sheet.png")
+  indicatorSprite = cupid.sprite("sprites/indicator.png")
   images.turretGun = love.graphics.newImage("sprites/turret_gun.png") -- cant figure out how to use one frame of the sprite for idle
 
   rangeGrid = love.graphics.newCanvas(800, 600)
@@ -62,20 +67,31 @@ function drawTitleScreen()
 end
 
 function drawUpdate(dt)
+  time = time + dt
+  indicatorFrame = math.floor(time * indicatorSprite.fps) % indicatorSprite.frames + 1
   animateWhenTurretFired(dt)
 end
 
 local function drawHealth()
   love.graphics.setColor(0.3, 0.3, 0.3, 0.5)
   love.graphics.rectangle("fill", 0, 0, MAX_HEALTHBAR_WIDTH, 30)
-  love.graphics.setColor(0.9, 0.2, 0.1, 0.9)
+  love.graphics.setColor(0.1, 0.2, 0.9, 0.9)
   love.graphics.rectangle("fill", 0, 0, healthBarWidth, 30)
   love.graphics.setColor(1, 1, 1, 1)
+end
+
+local function drawIndicators()
+  for _, ship in ipairs(alienships) do
+    if ship.indicator.visible then
+      love.graphics.draw(indicatorSprite.image, indicatorSprite.quads[indicatorFrame], ship.indicator.x, ship.indicator.y)
+    end
+  end
 end
 
 function drawMisc()
   drawGuns()
   drawHealth()
+  drawIndicators()
   love.graphics.setBlendMode("alpha", "premultiplied")
   love.graphics.setColor(1, 1, 1, 1)
   love.graphics.draw(rangeGrid, 0, 0)

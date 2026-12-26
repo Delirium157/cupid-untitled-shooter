@@ -5,11 +5,15 @@ local alienshipSprite
 local destroyedSprite
 local alienshipWidth, alienshipHeight
 
+indicatorSprite = nil
+indicatorSpriteWidth, indicatorSpriteHeight = 0, 0
+
 local spawnTimer, spawnTimerMin, spawnTimerMax = 5, 7, 12
 local numToSpawn, minToSpawn, maxToSpawn = 0, 1, 4
 -- has 'x, y, w, h' and 'frame' (for its current animation frame) and 'offsetX, offsetY' (used for drawing)
 -- destroyed = false (change sprite when destroyed)
-local alienships = {}
+-- indicator = {x, y, visible-boolean}
+alienships = {} -- not local, being used in drawfunctions.lua
 
 local alienshipDamageMin, alienshipDamageMax = 4,6
 
@@ -22,6 +26,8 @@ function loadEnemy()
   destroyedSprite = cupid.sprite("sprites/spaceship1-destroyed.png")
   alienshipWidth = alienshipSprite.image:getWidth()/alienshipSprite.frames
   alienshipHeight = alienshipSprite.image:getHeight()
+  indicatorSpriteWidth = indicatorSprite.image:getWidth()/2
+  indicatorSpriteHeight = indicatorSprite.image:getHeight()
 end
 
 local function updatePosition(box, dt)
@@ -42,7 +48,8 @@ local function spawnEnemy(dt)
       ship = {
         x = spawnX, y = spawnY, w = alienshipWidth/8, h = alienshipHeight/8,
         frame = 1, offsetX = alienshipWidth/2, offsetY = alienshipHeight/2,
-        destroyed = false
+        destroyed = false,
+        indicator = {x = spawnX, y = spawnY, visible = false}
       }
       table.insert(alienships, ship)
     end
@@ -89,12 +96,27 @@ local function hurtIfShot(i, ship, dt)
   end
 end
 
+local function updateIndicator(ship, dt)
+  if ship.indicator.x < ship.x then
+    ship.indicator.x = math.min(ship.indicator.x + panSpeed * dt, 800 - indicatorSpriteWidth)
+  elseif ship.indicator.x > ship.x then
+    ship.indicator.x = math.max(ship.indicator.x - panSpeed * dt, 0)
+  end
+
+  if ship.indicator.y < ship.y then
+    ship.indicator.y = math.min(ship.indicator.y + panSpeed * dt, 600 - indicatorSpriteHeight)
+  elseif ship.indicator.y > ship.y then
+    ship.indicator.y = math.max(ship.indicator.y - panSpeed * dt, 0)
+  end
+end
+
 function updateEnemy(dt)
   time = time + dt
   moveSpawnRange()
   spawnEnemy(dt)
   for i, ship in ipairs(alienships) do
     updatePosition(ship, dt)
+    updateIndicator(ship, dt)
     if ship.w == alienshipWidth/8 then -- checking if a ship just spawned in
       cupid.tween(ship, 0.7, {w = alienshipWidth, h = alienshipHeight}, "outSine", alignOrigin)
     elseif ship.w == alienshipWidth then -- the ship has fully zoomed in
@@ -117,7 +139,13 @@ function drawEnemy()
     if ship.destroyed then
       love.graphics.draw(destroyedSprite.image, alienshipSprite.quads[destroyedframe], ship.x, ship.y, 0, 1, 1, ship.offsetX, ship.offsetY)
     else
-      drawShip(ship)
+      -- only draw ships if they're on screen (probably improves performance idk)
+      if cupid.rectsOverlap(ship.x, ship.y, ship.w, ship.h, 0, 0, 800, 600) then
+        drawShip(ship)
+        ship.indicator.visible = false -- no need to draw indicators when ship is on-screen
+      else
+        ship.indicator.visible = true -- cant directly draw here cause i need em to be drawn AFTER the guns
+      end
     end
   end
 end
