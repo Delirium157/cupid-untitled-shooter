@@ -19,8 +19,21 @@ local damageCooldown = 1
 
 -- game over screen
 local timeTillTextShown = 3
-local best = 0
 local gameOverAudioPlayed = false
+
+function reset() -- to be called in 'button.lua', not here
+  for i, ship in ipairs(alienships) do alienships[i] = nil end
+  shipsDestroyed = 0
+  MOVING_ORIGIN = {x = 0, y = 0}
+  canvas_pos = {-800, -300}
+  damageThisFrame = 0
+  health = MAX_HEALTH
+  healthBarWidth = MAX_HEALTHBAR_WIDTH
+  shooting = false
+  gamestate = "title"
+  timeTillTextShown = 3
+  panSpeed = 300
+end
 
 function love.load()
   love.graphics.setDefaultFilter("nearest", "nearest")
@@ -63,12 +76,14 @@ local function mainloop(dt)
     damageCooldown = 1
   end
 
-  if health <= MAX_HEALTH/5 then -- if health is 1/5th of max then ring alarms
+  if health <= MAX_HEALTH/5 then -- if health is 1/5th of max then ring alarms and increase panSpeed
+    panSpeed = 400
     audio.imminent_disaster:play()
   end
 
   if health <= 0 then
     gamestate = "over"
+    gameOverAudioPlayed = false
     if shipsDestroyed > best then
       best = shipsDestroyed
       cupid.save("best", best)
@@ -84,10 +99,6 @@ local function mainloop(dt)
   if not canShoot then love.mouse.setCursor(crosshairDisabled) else love.mouse.setCursor(crosshairEnabled) end
 end
 
-function updateTitleScreen(dt)
-  updateButtons(dt)
-end
-
 function love.update(dt)
   cupid.update(dt)
   getInput(dt)
@@ -101,8 +112,9 @@ function love.update(dt)
   if gamestate == "main" then
     mainloop(dt)
   elseif gamestate == "title" then
-    updateTitleScreen(dt)
+    updateButtons(dt)
   elseif gamestate == "over" then
+    updateButtons(dt)
     timeTillTextShown = timeTillTextShown - dt
     if audio.whirr:isPlaying() then audio.whirr:stop() end
     if not gameOverAudioPlayed then
@@ -124,15 +136,6 @@ function love.draw()
   elseif gamestate == "title" then
     drawTitleScreen()
   elseif gamestate == "over" then
-    love.graphics.setColor(1,1,1,1)
-    love.graphics.draw(overlay, 0, 0, 0, 800/32, 600/32)
-    love.graphics.setFont(font)
-    love.graphics.setColor(0, 0, 0)
-    love.graphics.print("It's Over", 250, 30)
-    if timeTillTextShown <= 0 then
-      love.graphics.print("Here's how you did:", 150, 100)
-      love.graphics.print("Ships Destroyed: "..tostring(shipsDestroyed), 150, 160)
-      love.graphics.print("Best Score: "..tostring(best), 150, 220)
-    end
+    drawEndScreen(overlay, timeTillTextShown)
   end
 end

@@ -33,6 +33,8 @@ canShoot = false -- set it to true at the beginning of love.update() and toggle 
 shooting = false
 playShootAnimation = false
 shipsDestroyed = 0
+best = 0
+
 
 -- gonna need mouse position in different files
 mouseX = 0
@@ -47,7 +49,7 @@ spawnRange.endY = MOVING_ORIGIN.y + (-CANVAS_UP_LIMIT + 150)
 
 -- damage accumulated in one frame
 damageThisFrame = 0 -- reset to 0 at the beginning of each frame
-MAX_HEALTH = 2000
+MAX_HEALTH = 1000
 health = MAX_HEALTH
 MAX_HEALTHBAR_WIDTH = 800
 healthBarWidth = MAX_HEALTHBAR_WIDTH

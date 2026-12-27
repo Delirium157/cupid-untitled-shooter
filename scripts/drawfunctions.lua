@@ -63,7 +63,27 @@ function drawTitleScreen()
   love.graphics.setFont(font)
   love.graphics.print("MAYDAY!", 250, 30)
 
-  drawButtons()
+  drawTitleScreenButtons()
+
+  love.graphics.setColor(221/255, 190/255, 218/255, 1)
+  if best ~= 0 then
+    love.graphics.print("Your best score: "..tostring(best), 120, 250)
+  end
+end
+
+function drawEndScreen(overlay, timeTillTextShown)
+  love.graphics.setColor(1,1,1,1)
+  love.graphics.draw(overlay, 0, 0, 0, 800/32, 600/32)
+  love.graphics.setFont(font)
+  love.graphics.setColor(0, 0, 0)
+  love.graphics.print("It's Over", 250, 30)
+  if timeTillTextShown <= 0 then
+    love.graphics.print("Here's how you did:", 150, 100)
+    love.graphics.print("Ships Destroyed: "..tostring(shipsDestroyed), 150, 160)
+    love.graphics.print("Best Score: "..tostring(best), 150, 220)
+  end
+
+  drawEndScreenButtons()
 end
 
 function drawUpdate(dt)
