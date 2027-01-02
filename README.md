@@ -1,4 +1,5 @@
 The space station is under attack! Man a turret and fend off enemies for as long as you can!
+
 A game made for Hackclub's Cupid Event
 
 Instructions:
@@ -7,8 +8,11 @@ Instructions:
 2. Click on enemies to shoot
 3. Game ends when the station's shields are destroyed
 
-All art (so far) by me\n
-Font from: https://www.dafont.com/game-over.font \n
-Turret's 'Moving' sound from: MachinesWhirring.wav by jamesgilsenan -- https://freesound.org/s/388370/ -- License: Attribution 3.0 \n
+All art (so far) by me
+
+Font from: https://www.dafont.com/game-over.font
+
+Turret's 'Moving' sound from: MachinesWhirring.wav by jamesgilsenan -- https://freesound.org/s/388370/ -- License: Attribution 3.0
+
 
 NO AI was used in the design or development process
