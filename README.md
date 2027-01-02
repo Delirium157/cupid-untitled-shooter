@@ -1,4 +1,5 @@
 The space station is under attack! Man a turret and fend off enemies for as long as you can!
+A game made for Hackclub's Cupid Event
 
 Instructions:
 1. Move cursor to the edges of the grid to look around
